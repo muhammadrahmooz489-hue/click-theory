@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DOM and BOM</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+    button { margin: 5px; padding: 9px 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1 id="heading">Welcome to my page</h1>
+  <p id="para">Click a button below.</p>
+
+  <h3>DOM</h3>
+  <button onclick="changeText()">Change Text</button>
+  <button onclick="changeColor()">Change Background</button>
+  <button onclick="showDate()">Show Date &amp; Time</button>
+  <p id="date"></p>
+
+  <h3>BOM</h3>
+  <button onclick="openWin()">Open New Window</button>
+  <button onclick="closeWin()">Close Window</button>
+  <button onclick="browserInfo()">Browser Info</button>
+  <button onclick="history.back()">Back</button>
+  <button onclick="history.forward()">Forward</button>
+  <p id="info"></p>
+
+  <script>
+    let newWin = null;
+    const $ = (id) => document.getElementById(id);
+
+    function changeText() {
+      $("heading").textContent = "Text Changed!";
+      $("para").textContent = "The heading and paragraph were updated using the DOM.";
+    }
+    function changeColor() {
+      const hue = Math.floor(Math.random() * 360);
+      document.body.style.backgroundColor = `hsl(${hue}, 80%, 85%)`;
+    }
+    function showDate() { $("date").textContent = new Date().toLocaleString(); }
+    function openWin() { newWin = window.open("https://www.google.com", "_blank"); }
+    function closeWin() {
+      if (newWin && !newWin.closed) newWin.close();
+      else $("info").textContent = "No window is open.";
+    }
+    function browserInfo() {
+      $("info").innerHTML = `Screen: ${screen.width} x ${screen.height}<br>
+        Window: ${innerWidth} x ${innerHeight}<br>Language: ${navigator.language}<br>
+        User agent: ${navigator.userAgent}`;
+    }
+  </script>
+</body>
+</html>

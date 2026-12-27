@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Different response on every click</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+    button { margin: 5px; padding: 9px 14px; cursor: pointer; }
+    #output { min-height: 70px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1 id="heading">Every click is different</h1>
+  <p id="para">Each button has 5 different responses.</p>
+  <h3>DOM</h3>
+  <button id="textBtn">Change Text</button>
+  <button id="colorBtn">Change Background</button>
+  <button id="dateBtn">Show Date &amp; Time</button>
+  <h3>BOM</h3>
+  <button id="openBtn">Open New Window</button>
+  <button id="closeBtn">Close Window</button>
+  <button id="infoBtn">Browser Info</button>
+  <button id="backBtn">Back</button>
+  <button id="forwardBtn">Forward</button>
+  <p id="output"></p>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const say = (msg) => ($("output").textContent = msg);
+    const windows = [];
+
+    // Runs the next function of the list on every click
+    function cycle(buttonId, actions) {
+      let click = 0;
+      $(buttonId).addEventListener("click", () => {
+        actions[click % actions.length](click + 1);
+        click++;
+      });
+    }
+
+    const texts = [
+      ["Hello!", "First click: nice to meet you."],
+      ["JavaScript", "Second click: it makes pages interactive."],
+      ["The DOM", "Third click: a tree of page elements."],
+      ["The BOM", "Fourth click: talks to the browser."],
+      ["Well done", "Fifth click: now it starts again."],
+    ];
+    cycle("textBtn", texts.map(([h, p]) => (n) => {
+      $("heading").textContent = h; $("para").textContent = p; say("Text change #" + n);
+    }));
+
+    const colors = ["#fde68a", "#bfdbfe", "#bbf7d0", "#fecaca", "#e9d5ff"];
+    cycle("colorBtn", colors.map((c) => () => {
+      document.body.style.background = c; say("Background is now " + c);
+    }));
+
+    cycle("dateBtn", [
+      () => say("Date: " + new Date().toLocaleDateString()),
+      () => say("Time: " + new Date().toLocaleTimeString()),
+      () => say("Full: " + new Date().toString()),
+      () => say("ISO: " + new Date().toISOString()),
+      () => say("Day: " + new Date().toLocaleDateString("en-US", { weekday: "long" })),
+    ]);
+
+    const sites = ["https://www.google.com", "https://github.com", "https://developer.mozilla.org",
+                   "https://react.dev", "https://nodejs.org"];
+    cycle("openBtn", sites.map((url) => () => {
+      windows.push(window.open(url, "_blank")); say("Opened " + url);
+    }));
+
+    const closeMessages = ["Closed the last window", "Closed one more", "Another one closed",
+                           "Still closing", "Cleaned up"];
+    cycle("closeBtn", closeMessages.map((m) => () => {
+      const w = windows.pop();
+      if (w) { w.close(); say(m); } else say("Nothing left to close (" + m.toLowerCase() + " already)");
+    }));
+
+    cycle("infoBtn", [
+      () => say("Screen: " + screen.width + " x " + screen.height),
+      () => say("Window: " + innerWidth + " x " + innerHeight),
+      () => say("User agent: " + navigator.userAgent),
+      () => say("Language: " + navigator.language),
+      () => say("Online: " + navigator.onLine + ", cookies: " + navigator.cookieEnabled),
+    ]);
+
+    const move = (dir, note) => () => { say(note); setTimeout(() => history[dir](), 800); };
+    cycle("backBtn", ["Going back...", "Back again...", "One step back...", "Rewinding...", "Previous page..."]
+      .map((n) => move("back", n)));
+    cycle("forwardBtn", ["Going forward...", "Forward again...", "One step ahead...", "Moving on...", "Next page..."]
+      .map((n) => move("forward", n)));
+  </script>
+</body>
+</html>
